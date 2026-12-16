@@ -115,7 +115,7 @@ jobs:
           path: coverage-reports
 
       - name: Add combined code coverage report to workflow summary
-        uses: getsentry/coverage-action@0.3.8
+        uses: getsentry/coverage-action@0.4.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           directory: coverage-reports
