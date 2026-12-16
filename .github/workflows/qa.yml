@@ -51,15 +51,15 @@ jobs:
           - PHP_IMAGE: php:8.2-cli
             QA: 1
 
-          - COVERAGE_FILE: coverage.xml
+          - COVERAGE_FILE: coverage.cov
             PHP_IMAGE: php:8.3-cli
-          - COVERAGE_FILE: coverage.xml
+          - COVERAGE_FILE: coverage.cov
             PHP_IMAGE: php:8.3-cli
             EXT_DISABLE_DECIMAL: true
-          - COVERAGE_FILE: coverage.xml
+          - COVERAGE_FILE: coverage.cov
             PHP_IMAGE: php:8.3-cli
             TNT_LISTEN_URI: /tmp/tarantool_client.sock
-          - COVERAGE_FILE: coverage.xml
+          - COVERAGE_FILE: coverage.cov
             PHP_IMAGE: php:8.3-cli
             # some tests are skipped on Tarantool > 2.8
             TNT_IMAGE: tarantool/tarantool:2.8
@@ -114,8 +114,20 @@ jobs:
           pattern: coverage-*
           path: coverage-reports
 
+      - name: Merge coverage reports
+        run: |
+          COMPOSER_ROOT_VERSION=dev-master composer install --no-interaction --no-progress --ignore-platform-req=ext-sockets
+          php -r '
+            require "vendor/autoload.php";
+            $files = glob("coverage-reports/*/*.cov");
+            $cov = include array_shift($files);
+            foreach ($files as $file) { $cov->merge(include $file); }
+            (new SebastianBergmann\CodeCoverage\Report\Cobertura())->process($cov, "coverage-reports/coverage.xml");
+          '
+          rm -rf coverage-reports/coverage-*
+
       - name: Add combined code coverage report to workflow summary
-        uses: getsentry/coverage-action@0.3.8
+        uses: getsentry/coverage-action@0.4.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           directory: coverage-reports

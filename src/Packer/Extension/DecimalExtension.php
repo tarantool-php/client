@@ -14,9 +14,9 @@ declare(strict_types=1);
 namespace Tarantool\Client\Packer\Extension;
 
 use Decimal\Decimal;
-use MessagePack\BufferUnpacker;
 use MessagePack\Extension;
 use MessagePack\Packer;
+use MessagePack\Unpacker;
 
 final class DecimalExtension implements Extension
 {
@@ -63,7 +63,7 @@ final class DecimalExtension implements Extension
      * @return Decimal
      */
     #[\Override]
-    public function unpackExt(BufferUnpacker $unpacker, int $extLength)
+    public function unpackExt(Unpacker $unpacker, int $extLength, int $maxDepth)
     {
         /**
          * @psalm-suppress UndefinedDocblockClass (suppresses \GMP)

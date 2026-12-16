@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Tarantool\Client\Packer\Extension;
 
-use MessagePack\BufferUnpacker;
 use MessagePack\Extension;
 use MessagePack\Packer;
+use MessagePack\Unpacker;
 use Symfony\Component\Uid\Uuid;
 
 final class UuidExtension implements Extension
@@ -42,7 +42,7 @@ final class UuidExtension implements Extension
      * @return Uuid
      */
     #[\Override]
-    public function unpackExt(BufferUnpacker $unpacker, int $extLength)
+    public function unpackExt(Unpacker $unpacker, int $extLength, int $maxDepth)
     {
         return Uuid::fromString($unpacker->read($extLength));
     }

@@ -36,8 +36,6 @@ A pure PHP client for [Tarantool](https://www.tarantool.io/en/developers/) 1.7.1
 
 ## Installation
 
-This release requires PHP 8.2 or newer and `rybakit/msgpack` 0.11.2 or newer.
-
 The recommended way to install the library is through [Composer](http://getcomposer.org):
 
 ```bash
@@ -129,7 +127,7 @@ A persistent connection may reuse a socket opened by a previous client instance.
 For more extensive customization, you can build a client from the ground up:
 
 ```php
-use MessagePack\BufferUnpacker;
+use MessagePack\Unpacker;
 use MessagePack\Packer;
 use Tarantool\Client\Client;
 use Tarantool\Client\Connection\StreamConnection;
@@ -146,7 +144,7 @@ $connection = StreamConnection::createTcp('tcp://127.0.0.1:3301', [
 ]);
 
 $pureMsgpackPacker = new Packer();
-$pureMsgpackUnpacker = new BufferUnpacker();
+$pureMsgpackUnpacker = new Unpacker();
 $packer = new PurePacker($pureMsgpackPacker, $pureMsgpackUnpacker);
 
 $handler = new DefaultHandler($connection, $packer);
