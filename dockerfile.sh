@@ -9,8 +9,10 @@ if [[ -z "$TNT_LISTEN_URI" ]]; then
 fi
 
 RUN_CMDS=''
+COVERAGE_OPT=''
 if [[ -n "$COVERAGE_FILE" ]]; then
     RUN_CMDS="$RUN_CMDS && \\\\\n    pecl install pcov && docker-php-ext-enable pcov"
+    COVERAGE_OPT="--coverage-text --coverage-$([[ "$COVERAGE_FILE" == *.cov ]] && echo php || echo cobertura)=$COVERAGE_FILE"
 fi
 
 if [[ -z "$EXT_DISABLE_DECIMAL" || "0" == "$EXT_DISABLE_DECIMAL" || "false" == "$EXT_DISABLE_DECIMAL" ]] ; then
@@ -51,5 +53,5 @@ ENV PATH=~/.composer/vendor/bin:\$PATH
 ENV TNT_LISTEN_URI=$TNT_LISTEN_URI
 
 CMD if [ ! -f composer.lock ]; then composer install; fi && \\
-    vendor/bin/phpunit ${COVERAGE_FILE:+ --coverage-text --coverage-cobertura=}$COVERAGE_FILE
+    vendor/bin/phpunit${COVERAGE_OPT:+ $COVERAGE_OPT}
 "
