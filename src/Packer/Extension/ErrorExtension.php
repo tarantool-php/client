@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Tarantool\Client\Packer\Extension;
 
-use MessagePack\BufferUnpacker;
 use MessagePack\Extension;
 use MessagePack\Packer;
+use MessagePack\Unpacker;
 use Tarantool\Client\Error;
 use Tarantool\Client\Keys;
 
@@ -52,8 +52,8 @@ final class ErrorExtension implements Extension
      * @return Error
      */
     #[\Override]
-    public function unpackExt(BufferUnpacker $unpacker, int $extLength)
+    public function unpackExt(Unpacker $unpacker, int $extLength, int $maxDepth)
     {
-        return Error::fromMap($unpacker->unpackMap());
+        return Error::fromMap($unpacker->unpackMap($maxDepth));
     }
 }

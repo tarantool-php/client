@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Tarantool\Client\Tests\Integration\MessagePack;
 
-use MessagePack\BufferUnpacker;
 use MessagePack\Extension;
 use MessagePack\Packer;
+use MessagePack\Unpacker;
 
 class DateTimeExtension implements Extension
 {
@@ -42,7 +42,7 @@ class DateTimeExtension implements Extension
         );
     }
 
-    public function unpackExt(BufferUnpacker $unpacker, int $extLength)
+    public function unpackExt(Unpacker $unpacker, int $extLength, int $maxDepth)
     {
         return new \DateTimeImmutable($unpacker->unpackStr());
     }

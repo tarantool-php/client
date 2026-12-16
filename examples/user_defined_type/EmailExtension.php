@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace App;
 
-use MessagePack\BufferUnpacker;
 use MessagePack\Extension;
 use MessagePack\Packer;
+use MessagePack\Unpacker;
 
 final class EmailExtension implements Extension
 {
@@ -42,7 +42,7 @@ final class EmailExtension implements Extension
     }
 
     #[\Override]
-    public function unpackExt(BufferUnpacker $unpacker, int $extLength) : Email
+    public function unpackExt(Unpacker $unpacker, int $extLength, int $maxDepth) : Email
     {
         return new Email($unpacker->unpackStr());
     }

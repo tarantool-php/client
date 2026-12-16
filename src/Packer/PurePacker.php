@@ -13,12 +13,12 @@ declare(strict_types=1);
 
 namespace Tarantool\Client\Packer;
 
-use MessagePack\BufferUnpacker;
+use MessagePack\BigIntMode;
 use MessagePack\Exception\UnpackingFailedException;
 use MessagePack\Extension;
 use MessagePack\Packer;
-use MessagePack\PackOptions;
-use MessagePack\UnpackOptions;
+use MessagePack\StringMode;
+use MessagePack\Unpacker;
 use Tarantool\Client\Exception\UnexpectedResponse;
 use Tarantool\Client\Keys;
 use Tarantool\Client\Packer\Extension\DecimalExtension;
@@ -31,12 +31,12 @@ use Tarantool\Client\Response;
 final class PurePacker implements ClientPacker
 {
     private Packer $packer;
-    private BufferUnpacker $unpacker;
+    private Unpacker $unpacker;
 
-    public function __construct(?Packer $packer = null, ?BufferUnpacker $unpacker = null)
+    public function __construct(?Packer $packer = null, ?Unpacker $unpacker = null)
     {
-        $this->packer = $packer ?: new Packer(PackOptions::FORCE_STR);
-        $this->unpacker = $unpacker ?: new BufferUnpacker('', \extension_loaded('decimal') ? UnpackOptions::BIGINT_AS_DEC : null);
+        $this->packer = $packer ?: new Packer(stringMode: StringMode::ForceString);
+        $this->unpacker = $unpacker ?: new Unpacker(bigIntMode: \extension_loaded('decimal') ? BigIntMode::AsDecimal : BigIntMode::AsString);
     }
 
     public static function fromExtensions(Extension $extension, Extension ...$extensions) : self
@@ -44,8 +44,8 @@ final class PurePacker implements ClientPacker
         $extensions = [-1 => $extension] + $extensions;
 
         return new self(
-            new Packer(PackOptions::FORCE_STR, $extensions),
-            new BufferUnpacker('', \extension_loaded('decimal') ? UnpackOptions::BIGINT_AS_DEC : null, $extensions)
+            new Packer(stringMode: StringMode::ForceString, transformers: $extensions),
+            new Unpacker(bigIntMode: \extension_loaded('decimal') ? BigIntMode::AsDecimal : BigIntMode::AsString, extensions: $extensions)
         );
     }
 
@@ -56,14 +56,14 @@ final class PurePacker implements ClientPacker
             $extensions[] = new DecimalExtension();
 
             return new self(
-                new Packer(PackOptions::FORCE_STR, $extensions),
-                new BufferUnpacker('', UnpackOptions::BIGINT_AS_DEC, $extensions)
+                new Packer(stringMode: StringMode::ForceString, transformers: $extensions),
+                new Unpacker(bigIntMode: BigIntMode::AsDecimal, extensions: $extensions)
             );
         }
 
         return new self(
-            new Packer(PackOptions::FORCE_STR, $extensions),
-            new BufferUnpacker('', null, $extensions)
+            new Packer(stringMode: StringMode::ForceString, transformers: $extensions),
+            new Unpacker(bigIntMode: BigIntMode::AsString, extensions: $extensions)
         );
     }
 
