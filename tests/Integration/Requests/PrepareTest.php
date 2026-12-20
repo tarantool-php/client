@@ -130,10 +130,26 @@ final class PrepareTest extends TestCase
         // Bind parameters to the current statement.
         $stmt->execute([':a' => 1], [':b' => 2]);
 
-        $result = $stmt->executeQuery([':a' => 1]);
-        self::assertSame([1, null], $result->getData()[0]);
+        if ($this->tarantoolVersionSatisfies('<3.9.1')) {
+            $result = $stmt->executeQuery([':a' => 1]);
+            self::assertSame([1, null], $result->getData()[0]);
 
-        $result = $stmt->executeQuery();
-        self::assertSame([null, null], $result->getData()[0]);
+            $result = $stmt->executeQuery();
+            self::assertSame([null, null], $result->getData()[0]);
+        } else {
+            try {
+                $stmt->executeQuery([':a' => 1]);
+                self::fail(sprintf('"%s" exception was not thrown', RequestFailed::class));
+            } catch (RequestFailed $e) {
+                self::assertStringContainsString('No value for parameter', $e->getMessage());
+            }
+
+            try {
+                $stmt->executeQuery();
+                self::fail(sprintf('"%s" exception was not thrown', RequestFailed::class));
+            } catch (RequestFailed $e) {
+                self::assertStringContainsString('No value for parameter', $e->getMessage());
+            }
+        }
     }
 }
